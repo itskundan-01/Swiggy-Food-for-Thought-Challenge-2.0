@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily Drop prototype</title>
+<meta name="claude:search" content="A clickable phone prototype of Campus Daily Drop, a concept for a food delivery app where college students get one free scratch card or 30-second stacking game a day. Players win dish deals and coins that expire on a rolling basis, then order from a ready cart. It includes a coins wallet, sponsored arcade games and a hostel leaderboard, with a step guide beside the phone for recording a demo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--o:#FF5200;--o2:#FF7A1A;--ink:#02060C;--g:#5B5F68;--g2:#9A9DA4;--line:#ECECEE;--soft:#F4F5F7;--green:#1BA672;--page:light-dark(#FFF3EC,#1A0F0A);--pink:light-dark(#2B1A12,#FFE7DB)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--page);color:var(--pink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+button:focus-visible{outline:3px solid var(--o);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:1180px;margin:0 auto;padding:28px 20px 40px;display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:48px;align-items:start}
+.guide h1{font-size:44px;line-height:1.05;margin:6px 0 12px;font-weight:800}
+.guide .sub{font-size:17px;margin:0 0 22px;max-width:520px;opacity:.85}
+.tag{display:inline-block;background:var(--o);color:#fff;border-radius:99px;padding:4px 12px;font-size:13px;font-weight:600}
+.steps{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.steps button{width:100%;text-align:left;display:flex;gap:14px;align-items:center;padding:12px 14px;border-radius:14px;background:light-dark(#fff,#2A1A12);border:1.5px solid transparent;min-height:44px}
+.steps button.on{border-color:var(--o)}
+.steps b{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--o);color:#fff;font-size:14px}
+.steps span{font-size:15px}.steps small{display:block;opacity:.7;font-size:13px}
+.reset{margin-top:14px;padding:10px 16px;border-radius:12px;border:1.5px solid currentColor;font-weight:600;min-height:44px}
+.note{font-size:13px;opacity:.7;margin-top:18px}
+.phone{width:390px;height:812px;border-radius:44px;background:#0B0B0D;padding:12px;box-shadow:0 30px 60px -20px #0006;position:sticky;top:20px}
+.screen{width:100%;height:100%;border-radius:34px;background:#fff;color:var(--ink);overflow:hidden;position:relative;color-scheme:light}
+.view{position:absolute;inset:0;display:none;flex-direction:column}
+.view.on{display:flex}
+.body{flex:1;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+.body::-webkit-scrollbar{display:none}
+.status{height:30px;display:flex;justify-content:space-between;align-items:center;padding:4px 26px 0;font-size:13px;font-weight:600;flex:none}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}.phone{position:static;margin:0 auto;order:-1;width:min(390px,100%)}}
+</style>
+<div class="wrap">
+<section class="guide">
+<span class="tag">Concept prototype · Team Bhole Chature, KLEF</span>
+<h1>Campus Daily Drop</h1>
+<p class="sub">One free play a day, before any order. Click through the phone, or jump to any step below while you record your walkthrough.</p>
+<ol class="steps" id="steps"></ol>
+<button class="reset" id="reset">Reset demo</button>
+<p class="note">Sample data: restaurants, brands, names and amounts are made up for this demo. Not a Swiggy product; styled after the Swiggy app for the Food for Thought 2.0 challenge.</p>
+</section>
+
+<div class="phone"><div class="screen" id="screen">
+
+<style>
+.ic{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.top{padding:8px 16px 10px;display:flex;align-items:center;gap:10px;flex:none}
+.loc{flex:1;line-height:1.2}.loc b{display:flex;align-items:center;gap:4px;font-size:18px;font-weight:800}.loc b .ic{color:var(--o)}
+.loc small{color:var(--g);font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.coin{display:flex;align-items:center;gap:6px;background:#FFF1E8;color:var(--o);font-weight:700;padding:6px 10px;border-radius:99px;font-size:14px}
+.coin i{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#FFD27A,#F5A100);display:block;box-shadow:inset 0 0 0 2px #E08A00}
+.av{width:34px;height:34px;border-radius:50%;background:#2B2E33;color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}
+.search{margin:0 16px 14px;display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:14px;padding:12px 14px;color:var(--g);font-size:15px;box-shadow:0 2px 10px #0000000a}
+.search .ic{margin-left:auto;color:var(--o)}
+.hero{margin:0 16px;border-radius:22px;padding:18px;color:#fff;background:linear-gradient(135deg,#FF5200,#FF8A3D);position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-30px;top:-30px;width:150px;height:150px;border-radius:50%;background:#ffffff22}
+.hero small{font-weight:700;font-size:12px;background:#ffffff2e;padding:3px 10px;border-radius:99px}
+.hero h2{margin:10px 0 4px;font-size:24px;line-height:1.1;font-weight:800;max-width:220px}
+.hero p{margin:0 0 14px;font-size:14px;opacity:.95;max-width:230px}
+.btn{background:#fff;color:var(--o);font-weight:800;border-radius:12px;padding:10px 18px;font-size:15px;min-height:44px}
+.gift{position:absolute;right:16px;bottom:16px;width:92px;height:92px}
+.cats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:18px 16px 6px}
+.cat{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;font-weight:600}
+.cat span{width:64px;height:64px;border-radius:18px;display:grid;place-items:center}
+.cat span .ic{width:30px;height:30px}
+.expire{margin:12px 16px 4px;display:flex;align-items:center;gap:10px;background:#FFF8E6;border:1px dashed #F5B300;border-radius:14px;padding:10px 12px;font-size:14px;text-align:left;width:calc(100% - 32px)}
+.expire b{color:#B25E00}
+.h3{font-size:19px;font-weight:800;margin:18px 16px 10px}
+.rest{display:flex;gap:14px;padding:0 16px 16px;text-align:left;width:100%}
+.ph{width:110px;height:120px;border-radius:18px;flex:none;position:relative;overflow:hidden}
+.ph .off{position:absolute;left:0;right:0;bottom:0;padding:16px 8px 6px;background:linear-gradient(transparent,#000c);color:#fff;font-weight:800;font-size:13px;line-height:1.1}
+.ri{flex:1;padding-top:6px}.ri b{font-size:17px;display:block}
+.ri .rt{display:flex;align-items:center;gap:6px;font-weight:700;font-size:14px}
+.star{width:18px;height:18px;border-radius:50%;background:var(--green);display:grid;place-items:center}.star svg{width:11px;height:11px;fill:#fff}
+.ri small{color:var(--g);font-size:14px;display:block}
+.nav{flex:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--line);padding:6px 4px 14px;background:#fff}
+.nav button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:600;color:var(--g);min-height:44px;position:relative}
+.nav button.on{color:var(--o)}
+.nav .dot{position:absolute;top:0;right:22%;width:9px;height:9px;border-radius:50%;background:var(--o);border:2px solid #fff}
+.push{position:absolute;left:10px;right:10px;top:-120px;z-index:9;background:#ffffffee;backdrop-filter:blur(10px);border-radius:20px;padding:12px 14px;display:flex;gap:12px;box-shadow:0 12px 30px #0003;transition:top .5s cubic-bezier(.2,.9,.3,1.2);text-align:left;width:auto}
+.push.show{top:38px}
+.push .app{width:38px;height:38px;border-radius:10px;background:var(--o);display:grid;place-items:center;flex:none}
+.push b{font-size:14px;display:block}.push p{margin:0;font-size:14px;color:#333;line-height:1.3}.push small{color:var(--g);font-size:12px}
+</style>
+
+<!-- HOME -->
+<div class="view" id="v-home">
+<div class="status"><span>9:40</span><span>5G ▮▮▮</span></div>
+<button class="push" id="push"><span class="app"><svg class="ic" style="color:#fff" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8S10 3 7.5 4 9 8 12 8zm0 0s2-5 4.5-4S15 8 12 8z"/></svg></span><span><b>Your Daily Drop is waiting</b><p>Day 3 is a bonus day. One free play, 30 seconds.</p><small>now</small></span></button>
+<div class="top">
+<div class="loc"><b><svg class="ic" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Hostel Block C ⌄</b><small>KL University, Vaddeswaram, Guntur</small></div>
+<button class="coin" data-go="wallet"><i></i><span id="coinTop">₹10</span></button>
+<div class="av">R</div>
+</div>
+<div class="body">
+<div class="search">Search for “paneer roll”<svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></div>
+<div class="hero" id="hero"></div>
+<div class="cats">
+<div class="cat"><span style="background:#FFF1E8;color:var(--o)"><svg class="ic" viewBox="0 0 24 24"><path d="M4 11h16a8 8 0 0 1-16 0zM8 7c0-1 1-1 1-2M12 7c0-1 1-1 1-2M16 7c0-1 1-1 1-2"/></svg></span>Food</div>
+<div class="cat"><span style="background:#F3E8FF;color:#7B2FD0"><svg class="ic" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/></svg></span>Instamart</div>
+<div class="cat"><span style="background:#E8F4FF;color:#1C6ED5"><svg class="ic" viewBox="0 0 24 24"><path d="M7 3v8M5 3v4a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 0-3 3-3 6s1 4 3 4v8"/></svg></span>Dineout</div>
+<div class="cat"><span style="background:#FFE8EF;color:#D6245E"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"/><path d="M14 7v10" stroke-dasharray="2 2"/></svg></span>Scenes</div>
+</div>
+<button class="expire" data-go="wallet"><span class="coin"><i></i></span><span><b id="expTxt">₹6 coins expire in 2 days.</b> Use them on any order.</span></button>
+<div class="h3">Restaurants near Block C</div>
+<div id="rests"></div>
+</div>
+<div class="nav" id="nav1"></div>
+</div>
+
+<style>
+.bar{display:flex;align-items:center;gap:10px;padding:6px 14px 10px;flex:none}
+.bar b{font-size:18px;font-weight:800}
+.back{width:40px;height:40px;border-radius:50%;display:grid;place-items:center}
+.hubtop{margin:0 16px;background:linear-gradient(160deg,#FF5200,#FF8A3D);color:#fff;border-radius:22px;padding:18px}
+.hubtop h2{margin:0;font-size:26px;font-weight:800;line-height:1.1}
+.hubtop p{margin:6px 0 14px;font-size:14px;opacity:.95}
+.streak{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;font-size:11px;font-weight:600}
+.streak span{display:grid;place-items:center;height:36px;border-radius:50%;margin:0 auto 4px;width:36px;background:#ffffff33;font-size:13px;font-weight:800}
+.streak .d{background:#fff;color:var(--o)}
+.streak .t{background:#fff;color:var(--o);box-shadow:0 0 0 3px #FFD27A}
+.streak .b{border:2px dashed #FFE2A8}
+.choose{display:grid;gap:12px;padding:16px}
+.opt{display:flex;gap:14px;align-items:center;border:1.5px solid var(--line);border-radius:18px;padding:14px;text-align:left;width:100%;min-height:44px}
+.opt:hover{border-color:var(--o)}
+.opt .art{width:76px;height:76px;border-radius:16px;flex:none;display:grid;place-items:center}
+.opt b{font-size:17px;display:block}.opt small{color:var(--g);font-size:14px;line-height:1.3;display:block}
+.opt em{font-style:normal;font-size:12px;font-weight:700;color:var(--o);background:#FFF1E8;border-radius:99px;padding:2px 8px;display:inline-block;margin-top:6px}
+.done{margin:16px;border-radius:18px;background:#EAF7F1;padding:16px;color:#0D6B47}
+.done b{font-size:17px;display:block}
+.mini{margin:0 16px 16px;border:1.5px solid var(--line);border-radius:18px;padding:14px;display:flex;gap:12px;align-items:center;text-align:left;width:calc(100% - 32px)}
+.mini b{display:block;font-size:16px}.mini small{color:var(--g);font-size:13px}
+.mini .go{margin-left:auto;color:var(--o);font-weight:800;font-size:14px}
+.rules{margin:0 16px 20px;font-size:13px;color:var(--g)}
+</style>
+<!-- HUB -->
+<div class="view" id="v-hub">
+<div class="status"><span>9:41</span><span>5G ▮▮▮</span></div>
+<div class="bar"><button class="back" data-go="home" aria-label="Back"><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b>Daily Drop</b></div>
+<div class="body">
+<div class="hubtop"><h2>One free play.<br>Every play wins.</h2><p id="hubSub">Day 3 of your streak: today’s play earns a ₹10 bonus.</p><div class="streak" id="streak"></div></div>
+<div id="hubMain"></div>
+<button class="mini" data-go="board"><svg class="ic" style="color:#F5A100;width:30px;height:30px" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg><span><b>Block C leaderboard</b><small>You’re #4 this week · top 3 win ₹50</small></span><span class="go">View</span></button>
+<p class="rules">Rewards are spent only on Swiggy. Nothing to buy, no jackpots. One reminder a day at most.</p>
+</div>
+<div class="nav" id="nav2"></div>
+</div>
+
+<style>
+.center{flex:1;display:flex;flex-direction:column;align-items:center;padding:6px 20px 20px;text-align:center}
+.center h2{font-size:24px;margin:4px 0 2px;font-weight:800}.center p{margin:0 0 18px;color:var(--g);font-size:15px}
+.card{width:300px;height:340px;border-radius:24px;position:relative;overflow:hidden;box-shadow:0 18px 40px -14px #ff520066}
+.prize{position:absolute;inset:0;background:#fff;border:2px solid #FFE0CC;border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px}
+.prize .big{font-size:48px;font-weight:800;color:var(--o);line-height:1}
+.prize b{font-size:18px;margin-top:6px}.prize small{color:var(--g);font-size:14px}
+.prize .plus{margin-top:14px;background:#FFF8E6;color:#B25E00;font-weight:700;font-size:14px;border-radius:99px;padding:6px 12px;display:flex;gap:6px;align-items:center}
+canvas.scr{position:absolute;inset:0;touch-action:none;cursor:grab;border-radius:24px}
+.hint{margin-top:16px;font-size:14px;color:var(--g)}
+</style>
+<!-- SCRATCH -->
+<div class="view" id="v-scratch">
+<div class="status"><span>9:41</span><span>5G ▮▮▮</span></div>
+<div class="bar"><button class="back" data-go="hub" aria-label="Back"><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b>Scratch card</b></div>
+<div class="center">
+<h2>Scratch to reveal</h2><p>Use your finger or mouse</p>
+<div class="card"><div class="prize" id="prizeA"></div><canvas class="scr" id="scr" width="300" height="340"></canvas></div>
+<div class="hint" id="scrHint">Scratch about half the card</div>
+</div>
+</div>
+
+<style>
+.gamebox{position:relative;width:330px;height:470px;border-radius:24px;overflow:hidden;background:linear-gradient(#FFF6EF,#FFE3D1)}
+#game{display:block;width:330px;height:470px;touch-action:manipulation}
+.hud{position:absolute;left:12px;right:12px;top:10px;display:flex;justify-content:space-between;font-weight:800;font-size:15px;pointer-events:none}
+.hud span{background:#fff;border-radius:99px;padding:4px 12px;box-shadow:0 2px 8px #0001}
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fff8f2e6;padding:24px;text-align:center}
+.overlay h3{font-size:24px;margin:0 0 6px;font-weight:800}.overlay p{margin:0 0 16px;color:var(--g);font-size:15px}
+.cta{background:var(--o);color:#fff;font-weight:800;border-radius:14px;padding:13px 26px;font-size:16px;min-height:44px}
+</style>
+<!-- GAME -->
+<div class="view" id="v-game">
+<div class="status"><span>9:41</span><span>5G ▮▮▮</span></div>
+<div class="bar"><button class="back" data-go="hub" aria-label="Back"><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b>Stack the Thali</b></div>
+<div class="center">
+<div class="gamebox"><canvas id="game" width="330" height="470"></canvas>
+<div class="hud"><span id="hudScore">Stack 0</span><span id="hudTime">30s</span></div>
+<div class="overlay" id="gOver"><h3>Stack the Thali</h3><p>Tap to drop each plate. Stack it straight: a taller stack wins more coins.</p><button class="cta" id="gStart">Start · 30 seconds</button></div>
+</div>
+<div class="hint">Tap anywhere on the game, or press Space</div>
+</div>
+</div>
+
+<style>
+.win{padding:0 16px 16px}
+.wonhead{text-align:center;padding:4px 0 14px}.wonhead h2{font-size:28px;margin:0;font-weight:800}.wonhead p{margin:4px 0 0;color:var(--g);font-size:15px}
+.deal{border-radius:22px;overflow:hidden;border:1.5px solid var(--line);box-shadow:0 12px 28px -14px #0003}
+.deal .ph{width:100%;height:150px;border-radius:0}
+.deal .in{padding:14px 16px}
+.deal .lab{font-size:12px;font-weight:800;color:var(--green);letter-spacing:.3px}
+.deal b{font-size:20px;display:block;line-height:1.2}.deal small{color:var(--g);font-size:14px;display:block}
+.why{margin-top:10px;font-size:13px;color:#7A4A00;background:#FFF8E6;border-radius:10px;padding:8px 10px}
+.gains{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.gain{border-radius:16px;background:var(--soft);padding:12px}
+.gain b{font-size:22px;font-weight:800;color:var(--o);display:block}.gain small{font-size:13px;color:var(--g)}
+.wide{width:100%;margin-top:4px}.ghost{width:100%;margin-top:8px;padding:12px;font-weight:700;color:var(--g);min-height:44px}
+.conf{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:5}
+.conf i{position:absolute;top:-12px;width:8px;height:14px;border-radius:2px;animation:fall 1.8s ease-in forwards}
+@keyframes fall{to{transform:translateY(860px) rotate(540deg);opacity:.9}}
+</style>
+<!-- REVEAL -->
+<div class="view" id="v-reveal">
+<div class="status"><span>9:41</span><span>5G ▮▮▮</span></div>
+<div class="bar"><button class="back" data-go="home" aria-label="Close"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button><b>Today’s drop</b></div>
+<div class="body"><div class="win" id="winBox"></div></div>
+<div class="conf" id="conf"></div>
+</div>
+
+<style>
+.sec{margin:0 16px 12px;border-radius:18px;background:#fff;border:1px solid var(--line);padding:14px}
+.cartwrap{background:var(--soft)}
+.rhead b{font-size:18px;display:block}.rhead small{color:var(--g);font-size:13px}
+.item{display:flex;align-items:center;gap:10px}
+.veg{width:16px;height:16px;border:1.5px solid var(--green);border-radius:3px;display:grid;place-items:center;flex:none}.veg:after{content:"";width:8px;height:8px;border-radius:50%;background:var(--green)}
+.item .n{flex:1}.item .n b{font-size:15px;display:block}.item .n small{color:var(--g);font-size:13px}
+.qty{display:flex;align-items:center;border:1.5px solid #D9DADC;border-radius:10px;color:var(--green);font-weight:800}
+.qty button{width:30px;height:32px;color:var(--green);font-size:18px}
+.applied{display:flex;gap:10px;align-items:center;font-size:14px}
+.applied .tick{width:26px;height:26px;border-radius:50%;background:var(--green);display:grid;place-items:center;flex:none}
+.applied b{display:block;font-size:15px}
+.tog{margin-left:auto;width:46px;height:28px;border-radius:99px;background:#D9DADC;position:relative;flex:none}
+.tog:after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s}
+.tog.on{background:var(--green)}.tog.on:after{left:21px}
+.bill{font-size:14px}.bill div{display:flex;justify-content:space-between;padding:3px 0}.bill .sv{color:var(--green)}.bill .tot{border-top:1px dashed #D9DADC;margin-top:6px;padding-top:8px;font-weight:800;font-size:16px}
+.payb{flex:none;padding:12px 16px 18px;background:#fff;border-top:1px solid var(--line);display:flex;align-items:center;gap:12px}
+.payb .amt b{font-size:18px;display:block}.payb .amt small{color:var(--green);font-size:13px;font-weight:700}
+.pay{margin-left:auto;background:var(--green);color:#fff;font-weight:800;border-radius:14px;padding:14px 22px;font-size:16px;min-height:44px}
+</style>
+<!-- CART -->
+<div class="view" id="v-cart">
+<div class="status"><span>9:42</span><span>5G ▮▮▮</span></div>
+<div class="bar"><button class="back" data-go="reveal" aria-label="Back"><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span class="rhead"><b>Roll Junction</b><small>22 mins to Hostel Block C</small></span></div>
+<div class="body cartwrap" style="padding-top:6px">
+<div class="sec"><div class="item"><span class="veg"></span><span class="n"><b>Paneer Tikka Roll</b><small>₹169</small></span><div class="qty"><button id="qm" aria-label="Fewer">−</button><span id="qn">1</span><button id="qp" aria-label="More">+</button></div></div></div>
+<div class="sec"><div class="applied"><span class="tick"><svg class="ic" style="color:#fff;width:14px;height:14px" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg></span><span><b>Daily Drop deal applied</b>₹30 off this roll · from today’s play</span></div></div>
+<div class="sec"><div class="applied"><span class="coin" style="padding:6px"><i></i></span><span><b>Use Swiggy Coins</b><span id="coinUse">Save ₹18 · oldest coins first</span></span><button class="tog on" id="tog" aria-label="Use coins"></button></div></div>
+<div class="sec bill" id="bill"></div>
+<div style="height:10px"></div>
+</div>
+<div class="payb"><span class="amt"><b id="payAmt">₹0</b><small id="paySave">You save ₹0</small></span><button class="pay" id="place">Place order</button></div>
+</div>
+
+<style>
+.ok{width:96px;height:96px;border-radius:50%;background:var(--green);display:grid;place-items:center;margin:20px auto 10px;animation:pop .5s cubic-bezier(.2,.9,.3,1.4)}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
+.track{margin:6px 16px 14px;display:grid;gap:0}
+.track div{display:flex;gap:12px;align-items:flex-start;font-size:14px;padding-bottom:12px;position:relative}
+.track div:not(:last-child):before{content:"";position:absolute;left:8px;top:18px;bottom:0;width:2px;background:var(--line)}
+.track i{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);background:#fff;flex:none;position:relative}
+.track .y i{background:var(--green);border-color:var(--green)}
+.track b{display:block;font-size:15px}
+.saved{margin:0 16px 12px;border-radius:18px;padding:14px;background:#EAF7F1;color:#0D6B47;font-size:14px}.saved b{font-size:20px;display:block}
+.next{margin:0 16px 12px;border-radius:18px;padding:14px;background:linear-gradient(135deg,#FF5200,#FF8A3D);color:#fff;text-align:left;width:calc(100% - 32px)}.next b{font-size:17px;display:block}.next small{font-size:14px;opacity:.95}
+</style>
+<!-- PLACED -->
+<div class="view" id="v-placed">
+<div class="status"><span>9:43</span><span>5G ▮▮▮</span></div>
+<div class="body">
+<div class="ok"><svg class="ic" style="color:#fff;width:52px;height:52px;stroke-width:3" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg></div>
+<div style="text-align:center;margin-bottom:14px"><b style="font-size:24px;font-weight:800">Order placed</b><div style="color:var(--g);font-size:15px">Paneer Tikka Roll · arriving in 22 mins</div></div>
+<div class="saved" id="savedBox"></div>
+<div class="track"><div class="y"><i></i><span><b>Order confirmed</b>Roll Junction accepted your order</span></div><div><i></i><span><b>Being prepared</b>Fresh off the tawa</span></div><div><i></i><span><b>On the way to Block C</b>Delivery partner assigned soon</span></div></div>
+<button class="next" data-go="arcade"><b>Brand Arcade unlocked</b><small>3 free sponsored plays today. Rewards spent on Swiggy.</small></button>
+<button class="next" data-go="hub" style="background:#2B2E33"><b>Day 3 streak done</b><small>Come back tomorrow for Day 4. Day 7 pays ₹25.</small></button>
+<button class="ghost" data-go="home">Back to home</button>
+</div>
+</div>
+
+<style>
+.bal{margin:0 16px 14px;border-radius:22px;padding:18px;background:#2B2E33;color:#fff}
+.bal small{opacity:.8;font-size:14px}.bal b{font-size:40px;font-weight:800;display:flex;align-items:center;gap:10px}
+.bal b i{width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#FFD27A,#F5A100);display:block;box-shadow:inset 0 0 0 3px #E08A00}
+.batch{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.batch:last-child{border:0}
+.batch .amt{font-weight:800;font-size:17px;width:50px}
+.batch .inf{flex:1}.batch .inf small{color:var(--g);font-size:13px;display:block}
+.lifebar{height:6px;border-radius:9px;background:var(--line);margin-top:6px;overflow:hidden}.lifebar span{display:block;height:6px;border-radius:9px}
+.uses{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;text-align:center;font-size:12px;font-weight:600}
+.uses span{display:grid;place-items:center;height:54px;border-radius:14px;margin-bottom:4px}
+</style>
+<!-- WALLET -->
+<div class="view" id="v-wallet">
+<div class="status"><span>9:44</span><span>5G ▮▮▮</span></div>
+<div class="bar"><button class="back" data-go="home" aria-label="Back"><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b>Swiggy Coins</b></div>
+<div class="body">
+<div class="bal"><small>Your balance · 1 coin = ₹1</small><b><i></i><span id="balAmt">₹10</span></b><small>Each day’s coins last 7 days. Oldest are used first.</small></div>
+<div class="sec"><b style="font-size:16px">Coins by day earned</b><div id="batches"></div></div>
+<div class="sec"><b style="font-size:16px;display:block;margin-bottom:10px">Use them on</b><div class="uses">
+<div><span style="background:#FFF1E8;color:var(--o)">Food</span>Delivery</div><div><span style="background:#F3E8FF;color:#7B2FD0">Mart</span>Instamart</div><div><span style="background:#E8F4FF;color:#1C6ED5">Dine</span>Dineout</div><div><span style="background:#FFE8EF;color:#D6245E">Events</span>Scenes</div></div>
+<p style="font-size:13px;color:var(--g);margin:10px 0 0">Coins cover up to 20% of an order and work alongside Student Rewards offers.</p></div>
+</div>
+<div class="nav" id="nav3"></div>
+</div>
+
+<style>
+.arc{display:grid;gap:12px;padding:0 16px 16px}
+.flip{height:132px;perspective:900px;width:100%}
+.flip .fi{position:relative;width:100%;height:100%;transition:transform .6s;transform-style:preserve-3d}
+.flip.on .fi{transform:rotateY(180deg)}
+.flip .fa,.flip .fb{position:absolute;inset:0;border-radius:20px;backface-visibility:hidden;display:flex;align-items:center;gap:14px;padding:16px;text-align:left}
+.flip .fb{transform:rotateY(180deg);background:#fff;border:2px dashed var(--o)}
+.flip .fa{color:#fff}
+.flip .sp{font-size:11px;font-weight:800;opacity:.9;letter-spacing:.4px}
+.flip b{font-size:18px;display:block;line-height:1.2}
+.flip small{font-size:13px;opacity:.9;display:block}
+.flip .fb b{color:var(--ink)}.flip .fb small{color:var(--g);opacity:1}
+.logo{width:64px;height:64px;border-radius:16px;background:#ffffff30;display:grid;place-items:center;font-weight:800;font-size:22px;flex:none}
+</style>
+<!-- ARCADE -->
+<div class="view" id="v-arcade">
+<div class="status"><span>9:45</span><span>5G ▮▮▮</span></div>
+<div class="bar"><button class="back" data-go="hub" aria-label="Back"><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b>Brand Arcade</b></div>
+<div class="body">
+<p style="margin:0 16px 14px;color:var(--g);font-size:15px">Three free sponsored plays, unlocked by today’s Daily Drop. Tap a card to flip it. Every card wins, and every reward is used on Swiggy.</p>
+<div class="arc" id="arc"></div>
+<p class="rules">Brands pay for these plays. Sample brands for this demo.</p>
+</div>
+<div class="nav" id="nav4"></div>
+</div>
+
+<style>
+.lb{margin:0 16px 16px}
+.lbr{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:14px}
+.lbr.me{background:#FFF1E8;outline:1.5px solid var(--o)}
+.lbr .rk{width:28px;font-weight:800;font-size:16px;text-align:center}
+.lbr .nm{flex:1;font-weight:600}.lbr .nm small{display:block;color:var(--g);font-weight:400;font-size:13px}
+.lbr .pt{font-weight:800;color:var(--o)}
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end;margin:6px 16px 14px;text-align:center}
+.podium div{border-radius:16px 16px 6px 6px;background:linear-gradient(#FF8A3D,#FF5200);color:#fff;padding:10px 6px;font-size:13px}
+.podium b{display:block;font-size:16px}
+</style>
+<!-- BOARD -->
+<div class="view" id="v-board">
+<div class="status"><span>9:46</span><span>5G ▮▮▮</span></div>
+<div class="bar"><button class="back" data-go="hub" aria-label="Back"><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b>Block C leaderboard</b></div>
+<div class="body">
+<p style="margin:0 16px 12px;color:var(--g);font-size:15px">This week’s Daily Drop points in your hostel block. Top 3 on Sunday win ₹50 in coins each.</p>
+<div class="podium"><div style="height:110px"><b>Sneha</b>2nd · 410</div><div style="height:140px"><b>Arjun</b>1st · 465</div><div style="height:92px"><b>Kiran</b>3rd · 380</div></div>
+<div class="lb" id="lb"></div>
+</div>
+<div class="nav" id="nav5"></div>
+</div>
+
+</div></div>
+</div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const S={view:'home',played:false,mode:null,coinsWon:0,bonus:10,ordered:false,flipped:[0,0,0],qty:1,useCoins:true,score:0};
+const base=[{d:'Dec 15',a:6,left:2},{d:'Dec 16',a:4,left:3}];
+const rests=[
+ {n:'Roll Junction',r:'4.4',t:'20–25 mins',c:'Rolls, North Indian',o:'₹30 OFF',h:['#F7B267','#F4845F']},
+ {n:'Andhra Spice House',r:'4.2',t:'30–35 mins',c:'Biryani, Andhra meals',o:'FREE DELIVERY',h:['#E85D04','#9D0208']},
+ {n:'Midnight Maggi Point',r:'4.5',t:'15–20 mins',c:'Maggi, Snacks, Shakes',o:'₹50 OFF ABOVE ₹199',h:['#FFD166','#EF8354']},
+ {n:'Dosa Dock',r:'4.3',t:'25 mins',c:'South Indian, Tiffins',o:'20% OFF',h:['#90BE6D','#43AA8B']}];
+const plate=(c1,c2)=>`<svg viewBox="0 0 110 120" width="100%" height="100%" preserveAspectRatio="xMidYMid slice"><rect width="110" height="120" fill="${c2}"/><circle cx="55" cy="56" r="40" fill="#fff" opacity=".92"/><circle cx="55" cy="56" r="30" fill="${c1}"/><circle cx="46" cy="48" r="7" fill="#fff" opacity=".55"/><circle cx="64" cy="62" r="5" fill="#fff" opacity=".4"/></svg>`;
+const ic={home:'<path d="M3 11 12 4l9 7v9H3z"/>',bag:'<path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/>',dine:'<path d="M7 3v8M5 3v4a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 0-3 3-3 6s1 4 3 4v8"/>',gift:'<rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8S10 3 7.5 4 9 8 12 8zm0 0s2-5 4.5-4S15 8 12 8z"/>',coin:'<circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.5 10h4a1.5 1.5 0 0 1 0 3h-3"/>'};
+const navItems=[['home','Home','home'],['home','Instamart','bag'],['home','Dineout','dine'],['hub','Daily Drop','gift'],['wallet','Coins','coin']];
+const steps=[['home','Home and the nudge','The reminder arrives once, only if he hasn’t played'],['hub','Daily Drop hub','Streak, two ways to play, leaderboard'],['scratch','Scratch card','Scratch to reveal today’s prize'],['game','Stack the Thali','30-second game: higher stack, more coins'],['reveal','The reward','A nearby dish deal plus coins'],['cart','Ready cart','Deal and coins applied, order in one tap'],['placed','Order placed','Savings, streak, arcade unlocked'],['wallet','Coins wallet','Rolling 7-day expiry by day earned'],['arcade','Brand Arcade','Sponsored plays, rewards stay on Swiggy'],['board','Hostel leaderboard','Weekly race with Block C friends']];
+
+const total=()=>base.reduce((s,b)=>s+b.a,0)+(S.played?S.coinsWon+S.bonus:0)-(S.ordered&&S.useCoins?coinUse():0);
+function coinUse(){const avail=base.reduce((s,b)=>s+b.a,0)+(S.played?S.coinsWon+S.bonus:0);const sub=169*S.qty-30;return Math.min(avail,Math.floor(sub*.2));}
+
+function render(){
+ document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+S.view));
+ $('steps').innerHTML=steps.map((s,i)=>`<li><button data-step="${s[0]}" class="${S.view===s[0]?'on':''}"><b>${i+1}</b><span>${s[1]}<small>${s[2]}</small></span></button></li>`).join('');
+ const nv=navItems.map(([g,l,k])=>`<button data-go="${g}" class="${(S.view===g&&l!=='Instamart'&&l!=='Dineout')||(l==='Daily Drop'&&['hub','scratch','game','arcade','board'].includes(S.view))?'on':''}"><svg class="ic" viewBox="0 0 24 24">${ic[k]}</svg>${l}${l==='Daily Drop'&&!S.played?'<span class="dot"></span>':''}</button>`).join('');
+ ['nav1','nav2','nav3','nav4','nav5'].forEach(n=>$(n).innerHTML=nv);
+ $('coinTop').textContent='₹'+total();
+ $('expTxt').textContent='₹6 coins expire in 2 days.';
+ $('hero').innerHTML=S.played?`<small>DAILY DROP · CLAIMED</small><h2>Day 3 done. See you tomorrow.</h2><p>Your Brand Arcade has ${3-S.flipped.filter(Boolean).length} free plays left today.</p><button class="btn" data-go="arcade">Open arcade</button>`:`<small>DAILY DROP · DAY 3 BONUS</small><h2>Your free play is ready</h2><p>Scratch a card or play for 30 seconds. Every play wins.</p><button class="btn" data-go="hub">Play now</button><svg class="gift" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.4">${ic.gift}</svg>`;
+ $('rests').innerHTML=rests.map(r=>`<button class="rest"><span class="ph">${plate(r.h[0],r.h[1])}<span class="off">${r.o}</span></span><span class="ri"><b>${r.n}</b><span class="rt"><span class="star"><svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></span>${r.r} · ${r.t}</span><small>${r.c}</small><small>Vaddeswaram</small></span></button>`).join('');
+ const days=['M','T','W','T','F','S','S'];
+ $('streak').innerHTML=days.map((d,i)=>{const c=i<2?'d':i===2?(S.played?'d':'t'):(i===6?'b':'');const t=i<2||(i===2&&S.played)?'✓':i===2?'+10':i===6?'+25':i+1;return `<div><span class="${c}">${t}</span>Day ${i+1}</div>`}).join('');
+ $('hubSub').textContent=S.played?'Today’s play is claimed. Next drop in 14h 12m.':'Day 3 of your streak: today’s play earns a ₹10 bonus.';
+ $('hubMain').innerHTML=S.played?`<div class="done"><b>Today’s drop claimed</b>You won ₹${S.coinsWon} in coins, a ₹${S.bonus} streak bonus and ₹30 off at Roll Junction.</div><button class="mini" data-go="arcade"><svg class="ic" style="color:var(--o);width:30px;height:30px" viewBox="0 0 24 24">${ic.gift}</svg><span><b>Brand Arcade</b><small>${3-S.flipped.filter(Boolean).length} free sponsored plays left</small></span><span class="go">Play</span></button>`:`<div class="choose"><button class="opt" data-play="scratch"><span class="art" style="background:linear-gradient(135deg,#FF5200,#FFB37A)"><svg class="ic" style="color:#fff;width:40px;height:40px" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="3"/><path d="M8 12c2-3 4 3 8-1"/></svg></span><span><b>Scratch card</b><small>Instant prize in one swipe</small><em>1 second</em></span></button><button class="opt" data-play="game"><span class="art" style="background:linear-gradient(135deg,#1BA672,#7ED6AE)"><svg class="ic" style="color:#fff;width:40px;height:40px" viewBox="0 0 24 24"><ellipse cx="12" cy="18" rx="8" ry="2"/><ellipse cx="12" cy="13" rx="7" ry="2"/><ellipse cx="12" cy="8" rx="6" ry="2"/></svg></span><span><b>Stack the Thali</b><small>Skill game: a taller stack wins more coins</small><em>30 seconds · up to ₹50</em></span></button></div>`;
+ if(S.view==='reveal')drawReveal();
+ if(S.view==='cart')drawCart();
+ if(S.view==='placed')drawPlaced();
+ if(S.view==='wallet')drawWallet();
+ $('arc').innerHTML=arcade.map((a,i)=>`<button class="flip ${S.flipped[i]?'on':''}" data-flip="${i}"><span class="fi"><span class="fa" style="background:${a.bg}"><span class="logo">${a.l}</span><span><span class="sp">SPONSORED · ${a.b.toUpperCase()}</span><b>${a.t}</b><small>Tap to flip</small></span></span><span class="fb"><span class="logo" style="background:#FFF1E8;color:var(--o)">${a.l}</span><span><b>${a.w}</b><small>${a.s}</small></span></span></span></button>`).join('');
+ $('lb').innerHTML=lb.map((p,i)=>`<div class="lbr ${p.me?'me':''}"><span class="rk">${i+1}</span><span class="nm">${p.n}<small>${p.s}-day streak</small></span><span class="pt">${p.p}</span></div>`).join('');
+ try{window.claude?.hot?.snapshot?.(()=>({...S,view:S.view==='game'?'hub':S.view}))}catch(e){}
+}
+const arcade=[{b:'CrunchCo',l:'CC',t:'Catch the chips',bg:'linear-gradient(135deg,#7B2FD0,#B27CF0)',w:'Free 52g chips pack',s:'On Instamart orders above ₹199 · 3 days'},{b:'FizzUp',l:'FU',t:'Pop the fizz',bg:'linear-gradient(135deg,#1C6ED5,#6FB1FF)',w:'₹20 off FizzUp 750 ml',s:'On Instamart · 3 days'},{b:'Midnight Maggi Point',l:'MM',t:'Spin the bowl',bg:'linear-gradient(135deg,#D6245E,#FF7AA2)',w:'Free choco shake',s:'With any order above ₹149 · tonight only'}];
+const lb=[{n:'Arjun',s:9,p:465},{n:'Sneha',s:6,p:410},{n:'Kiran',s:5,p:380},{n:'You (Ravi)',s:3,p:355,me:1},{n:'Meghana',s:4,p:330},{n:'Rahul',s:2,p:290},{n:'Divya',s:3,p:240}];
+
+function drawReveal(){
+ const coins=S.coinsWon,src=S.mode==='game'?`You stacked ${S.score} plates`:'Scratch card';
+ $('winBox').innerHTML=`<div class="wonhead"><h2>You won!</h2><p>${src} · Day 3 of your streak</p></div>
+ <div class="deal"><div class="ph">${plate('#F7B267','#F4845F')}</div><div class="in"><span class="lab">DISH DEAL · VALID 24 HOURS</span><b>₹30 off Paneer Tikka Roll</b><small>Roll Junction · 1.1 km from Block C · 22 mins</small><div class="why">Picked for you: you ordered rolls twice this month, and Roll Junction is close to your hostel.</div></div></div>
+ <div class="gains"><div class="gain"><b>+₹${coins}</b><small>Swiggy Coins · last 7 days</small></div><div class="gain"><b>+₹${S.bonus}</b><small>Day 3 streak bonus</small></div></div>
+ <button class="cta wide" data-go="cart">Order this now</button><button class="ghost" data-go="home">Save it for later</button>`;
+}
+function drawCart(){
+ const item=169*S.qty,deal=30,del=19,cu=S.useCoins?coinUse():0,pay=item-deal+del-cu;
+ $('qn').textContent=S.qty;$('tog').classList.toggle('on',S.useCoins);
+ $('coinUse').textContent=S.useCoins?`Save ₹${cu} · oldest coins first`:'Turned off for this order';
+ $('bill').innerHTML=`<b style="font-size:16px;display:block;margin-bottom:6px">Bill details</b><div><span>Item total</span><span>₹${item}</span></div><div class="sv"><span>Daily Drop deal</span><span>−₹${deal}</span></div><div><span>Delivery fee</span><span>₹${del}</span></div>${cu?`<div class="sv"><span>Swiggy Coins</span><span>−₹${cu}</span></div>`:''}<div class="tot"><span>To pay</span><span>₹${pay}</span></div>`;
+ $('payAmt').textContent='₹'+pay;$('paySave').textContent=`You save ₹${deal+cu} with Daily Drop`;
+}
+function drawPlaced(){const cu=S.useCoins?coinUse():0;$('savedBox').innerHTML=`<b>You saved ₹${30+cu}</b>₹30 Daily Drop deal${cu?` + ₹${cu} in coins`:''}. Coins left: ₹${total()}.`;}
+function drawWallet(){
+ const list=[...base.map(b=>({...b}))];if(S.played)list.push({d:'Today',a:S.coinsWon+S.bonus,left:7});
+ let spend=S.ordered&&S.useCoins?coinUse():0;for(const b of list){const u=Math.min(b.a,spend);b.a-=u;spend-=u;}
+ $('balAmt').textContent='₹'+total();
+ $('batches').innerHTML=list.map(b=>`<div class="batch"><span class="amt">₹${b.a}</span><span class="inf">Earned ${b.d}<small>${b.a?`Expires in ${b.left} day${b.left>1?'s':''}`:'Used on your order'}</small><div class="lifebar"><span style="width:${b.left/7*100}%;background:${b.left<=2?'#F5A100':'var(--green)'}"></span></div></span></div>`).join('');
+}
+
+function go(v){if(v==='cart'&&!S.played){S.played=true;S.mode=S.mode||'scratch';S.coinsWon=S.coinsWon||8;}
+ if((v==='reveal'||v==='placed'||v==='arcade')&&!S.played){S.played=true;S.mode='scratch';S.coinsWon=8;}
+ if(v==='placed')S.ordered=true;
+ if(v!=='game')stopGame();
+ S.view=v;render();
+ if(v==='scratch')initScratch();
+ if(v==='game')resetGame();
+ if(v==='reveal')confetti();
+ const b=document.querySelector('#v-'+v+' .body');if(b)b.scrollTop=0;
+}
+
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-go],[data-step],[data-play],[data-flip]');if(!t)return;
+ if(t.dataset.go)go(t.dataset.go);
+ else if(t.dataset.step)go(t.dataset.step);
+ else if(t.dataset.play)go(t.dataset.play);
+ else if(t.dataset.flip){S.flipped[+t.dataset.flip]=1;render();}
+});
+$('push').onclick=()=>{$('push').classList.remove('show');go('hub');};
+$('qm').onclick=()=>{S.qty=Math.max(1,S.qty-1);drawCart();};
+$('qp').onclick=()=>{S.qty=Math.min(5,S.qty+1);drawCart();};
+$('tog').onclick=()=>{S.useCoins=!S.useCoins;drawCart();};
+$('place').onclick=()=>go('placed');
+$('reset').onclick=()=>{Object.assign(S,{view:'home',played:false,mode:null,coinsWon:0,ordered:false,flipped:[0,0,0],qty:1,useCoins:true,score:0});render();showPush();};
+
+function showPush(){$('push').classList.remove('show');setTimeout(()=>{if(S.view==='home'&&!S.played)$('push').classList.add('show')},900);}
+
+function confetti(){const c=$('conf');const cols=['#FF5200','#FFB800','#1BA672','#7B2FD0','#1C6ED5'];c.innerHTML=Array.from({length:40},(_,i)=>`<i style="left:${(i*37)%100}%;background:${cols[i%5]};animation-delay:${(i%10)*60}ms"></i>`).join('');setTimeout(()=>c.innerHTML='',2400);}
+
+/* scratch */
+function initScratch(){
+ $('prizeA').innerHTML=`<span class="big">₹30 OFF</span><b>Paneer Tikka Roll</b><small>Roll Junction · 1.1 km away</small><span class="plus"><span class="coin" style="padding:0;background:none"><i></i></span>+₹8 coins · +₹10 streak bonus</span>`;
+ const cv=$('scr'),x=cv.getContext('2d');x.globalCompositeOperation='source-over';
+ const g=x.createLinearGradient(0,0,300,340);g.addColorStop(0,'#FF5200');g.addColorStop(1,'#FF9A55');x.fillStyle=g;x.fillRect(0,0,300,340);
+ x.fillStyle='#ffffff33';for(let i=0;i<14;i++){x.beginPath();x.arc((i*71)%300,(i*113)%340,18+(i%4)*6,0,7);x.fill();}
+ x.fillStyle='#fff';x.font='800 26px Outfit, sans-serif';x.textAlign='center';x.fillText('Scratch here',150,170);x.font='500 16px Outfit, sans-serif';x.fillText('Today’s Daily Drop',150,198);
+ $('scrHint').textContent='Scratch about half the card';
+ let down=false,doneS=false,n=0;
+ const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*300/r.width,(e.clientY-r.top)*340/r.height]};
+ const scratch=e=>{if(!down||doneS)return;const[a,b]=pos(e);x.globalCompositeOperation='destination-out';x.beginPath();x.arc(a,b,26,0,7);x.fill();if(++n%8===0)check();};
+ const check=()=>{const d=x.getImageData(0,0,300,340).data;let c=0;for(let i=3;i<d.length;i+=64)if(d[i]===0)c++;if(c/(d.length/64)>.45){doneS=true;cv.style.transition='opacity .4s';cv.style.opacity=0;S.played=true;S.mode='scratch';S.coinsWon=8;confetti();setTimeout(()=>{cv.style.opacity=1;cv.style.transition='';go('reveal')},1300);}};
+ cv.onpointerdown=e=>{down=true;cv.setPointerCapture(e.pointerId);scratch(e)};cv.onpointermove=scratch;cv.onpointerup=cv.onpointercancel=()=>down=false;
+}
+
+/* stack the thali */
+const G={run:false,raf:0,end:0};
+function resetGame(){stopGame();$('gOver').style.display='flex';$('gOver').innerHTML=`<h3>Stack the Thali</h3><p>Tap to drop each plate. Stack it straight: a taller stack wins more coins.</p><button class="cta" id="gStart">Start · 30 seconds</button>`;$('gStart').onclick=startGame;$('hudScore').textContent='Stack 0';$('hudTime').textContent='30s';drawStack([{x:85,w:160}],null);}
+function stopGame(){G.run=false;cancelAnimationFrame(G.raf);}
+const cx=$('game').getContext('2d'),PH=26,cols=['#FF5200','#FFB800','#1BA672','#E85D04','#7B2FD0','#1C6ED5'];
+function drawStack(st,mv){
+ cx.clearRect(0,0,330,470);cx.fillStyle='#E9C9B3';cx.fillRect(40,440,250,14);
+ const off=Math.max(0,(st.length-11)*PH);
+ const plateAt=(p,i,c)=>{const y=440-(i+1)*PH+off;cx.fillStyle='#ffffff';cx.beginPath();cx.ellipse(p.x+p.w/2,y+PH/2,p.w/2,PH/2-2,0,0,7);cx.fill();cx.fillStyle=c;cx.beginPath();cx.ellipse(p.x+p.w/2,y+PH/2-2,p.w/2-8,PH/2-7,0,0,7);cx.fill();};
+ st.forEach((p,i)=>plateAt(p,i,cols[i%6]));
+ if(mv)plateAt(mv,st.length,cols[st.length%6]);
+}
+function startGame(){
+ $('gOver').style.display='none';
+ const st=[{x:85,w:160}];let mv={x:0,w:160},dir=1,sp=3.2;G.run=true;G.end=performance.now()+30000;
+ const drop=()=>{if(!G.run)return;const top=st[st.length-1];const l=Math.max(mv.x,top.x),r=Math.min(mv.x+mv.w,top.x+top.w);if(r-l<8){finish(st.length-1);return;}st.push({x:l,w:r-l});mv={x:dir>0?0:330-(r-l),w:r-l};sp=Math.min(7,sp+.25);$('hudScore').textContent='Stack '+(st.length-1);};
+ G.drop=drop;
+ const tick=t=>{if(!G.run)return;mv.x+=dir*sp;if(mv.x+mv.w>330){mv.x=330-mv.w;dir=-1}if(mv.x<0){mv.x=0;dir=1}const left=Math.max(0,Math.ceil((G.end-t)/1000));$('hudTime').textContent=left+'s';drawStack(st,mv);if(t>=G.end){finish(st.length-1);return;}G.raf=requestAnimationFrame(tick);};
+ G.raf=requestAnimationFrame(tick);
+}
+function finish(score){stopGame();S.score=score;S.coinsWon=Math.max(5,Math.min(50,5+score*3));S.played=true;S.mode='game';
+ $('gOver').style.display='flex';$('gOver').innerHTML=`<h3>${score} plates stacked!</h3><p>That earns ₹${S.coinsWon} in Swiggy Coins, plus today’s prize.</p><button class="cta" id="gSee">See my reward</button>`;$('gSee').onclick=()=>go('reveal');}
+$('game').addEventListener('pointerdown',()=>G.run&&G.drop());
+addEventListener('keydown',e=>{if(e.code==='Space'&&S.view==='game'&&G.run){e.preventDefault();G.drop();}});
+
+const start=d=>{if(d&&d.view)Object.assign(S,d);render();if(S.view==='scratch')initScratch();if(S.view==='game')resetGame();showPush();};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
